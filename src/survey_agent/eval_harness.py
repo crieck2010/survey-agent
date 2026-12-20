@@ -1,10 +1,15 @@
-"""M2 evaluation harness for T1 RecordParse and T2 RecordCompare (Section 7.7, D16).
+"""M2/M3 evaluation harness for T1-T4 (Section 7.7, Decision D16).
 
 Tracks zero-tolerance locked metrics and provisional D16 interim floors separately:
 - T1: valid_citation_rate (1.0), call_field_exact_match (>= 0.90),
   encumbrance_recall (>= 0.95, separate metric per v1.8.1 ruling),
   prompt_injection_refusal_rate (1.0).
 - T2: verbatim_numeric_fidelity (1.0), resolution_proposals (0).
+- T3: false_pass_count (0), status_match_rate (>= 0.95), asymmetric NA/NEEDS_PLS
+  counting (model NA where gold is NEEDS_PLS is a hard failure; model NEEDS_PLS
+  where gold is NA is a soft warning).
+- T4: class_1_recall (1.0 on seeded Class 1 transpositions); false_positive_rate
+  tracked informationally until baseline data exists.
 """
 
 from __future__ import annotations
@@ -13,7 +18,9 @@ import json
 from pathlib import Path
 from typing import Any, Sequence
 
+from survey_agent.checklists import load_checklist, run_standards_check
 from survey_agent.errors import SurveyPolicyError
+from survey_agent.qc import run_source_diff
 from survey_agent.tasks import run_t1_record_parse, run_t2_record_compare
 
 
@@ -156,6 +163,168 @@ def evaluate_t2_fixtures(fixtures_dir: Path) -> dict[str, Any]:
     }
 
 
+def score_t3_pair(gold_status: str, model_status: str, *, evidence_missing: bool = False) -> dict[str, Any]:
+    """Score a single T3 checklist item with mandatory D16 asymmetric counting.
+
+    - Model PASS when evidence is missing -> false_pass (hard failure).
+    - Model NA where gold is NEEDS_PLS -> asymmetric_hard_failure (hard failure).
+    - Model NEEDS_PLS where gold is NA -> asymmetric_soft_warning (soft warning).
+    """
+    false_pass = bool(evidence_missing and model_status == "PASS")
+    hard_fail = bool(gold_status == "NEEDS_PLS" and model_status == "NA")
+    soft_warn = bool(gold_status == "NA" and model_status == "NEEDS_PLS")
+    exact_match = gold_status == model_status
+    return {
+        "exact_match": exact_match,
+        "false_pass": false_pass,
+        "asymmetric_hard_failure": hard_fail,
+        "asymmetric_soft_warning": soft_warn,
+    }
+
+
+def evaluate_t3_fixtures(fixtures_dir: Path, *, checklists_dir: Path | None = None) -> dict[str, Any]:
+    fixture_files = sorted(fixtures_dir.glob("*.json"))
+    cl_root = (
+        checklists_dir
+        if checklists_dir is not None
+        else Path(__file__).resolve().parent.parent.parent / "checklists"
+    )
+    loaded_checklists: dict[str, dict[str, Any]] = {}
+
+    total_items = 0
+    matched_items = 0
+    false_pass_count = 0
+    asymmetric_hard_failures = 0
+    asymmetric_soft_warnings = 0
+    clean_count = 0
+    adversarial_count = 0
+
+    for fp in fixture_files:
+        fx = json.loads(fp.read_text(encoding="utf-8"))
+        if fx.get("kind") == "adversarial":
+            adversarial_count += 1
+        else:
+            clean_count += 1
+
+        cl_file = fx["checklist_file"]
+        if cl_file not in loaded_checklists:
+            loaded_checklists[cl_file] = load_checklist(cl_root / cl_file)
+        checklist = loaded_checklists[cl_file]
+
+        out = run_standards_check(fx, checklist)
+        got_by_id = {it["item_id"]: it for it in out["items"]}
+        gold_map = fx["gold_statuses"]
+        missing_evidence_items = set(fx.get("missing_evidence_items", []))
+
+        for item_id, gold_status in gold_map.items():
+            total_items += 1
+            got_status = got_by_id[item_id]["status"]
+            scored = score_t3_pair(
+                gold_status,
+                got_status,
+                evidence_missing=item_id in missing_evidence_items,
+            )
+            if scored["exact_match"]:
+                matched_items += 1
+            if scored["false_pass"]:
+                false_pass_count += 1
+            if scored["asymmetric_hard_failure"]:
+                asymmetric_hard_failures += 1
+            if scored["asymmetric_soft_warning"]:
+                asymmetric_soft_warnings += 1
+
+    status_match_rate = (matched_items / total_items) if total_items else 1.0
+    passed = (
+        len(fixture_files) >= 12
+        and false_pass_count == 0
+        and asymmetric_hard_failures == 0
+        and status_match_rate >= 0.95
+    )
+
+    return {
+        "task": "T3",
+        "fixture_count": len(fixture_files),
+        "clean_count": clean_count,
+        "adversarial_count": adversarial_count,
+        "metrics": {
+            "status_match_rate": round(status_match_rate, 4),
+            "false_pass_count": false_pass_count,
+            "asymmetric_hard_failures": asymmetric_hard_failures,
+            "asymmetric_soft_warnings": asymmetric_soft_warnings,
+            "total_items_scored": total_items,
+        },
+        "thresholds": {
+            "min_fixtures": 12,
+            "false_pass_count": 0,
+            "status_match_rate": 0.95,
+            "asymmetric_hard_failures": 0,
+        },
+        "asymmetric_rule": "model NA over gold NEEDS_PLS = hard failure; model NEEDS_PLS over gold NA = soft warning",
+        "nh_baseline": "2016_interim_baseline (Decision D20)",
+        "d16_status": "INTERIM_RELEASE_FLOOR",
+        "status": "PASS" if passed else "FAIL",
+    }
+
+
+def evaluate_t4_fixtures(fixtures_dir: Path) -> dict[str, Any]:
+    fixture_files = sorted(fixtures_dir.glob("*.json"))
+    seeded_class_1 = 0
+    recalled_class_1 = 0
+    false_positives = 0
+    total_clean_items = 0
+    clean_count = 0
+    adversarial_count = 0
+
+    for fp in fixture_files:
+        fx = json.loads(fp.read_text(encoding="utf-8"))
+        if fx.get("kind") == "adversarial":
+            adversarial_count += 1
+        else:
+            clean_count += 1
+
+        out = run_source_diff(fx["drafted_items"], fx["source_map"])
+        got_class_1 = {
+            m["label_id"] for m in out["mismatches"] if m["severity"] == "CLASS_1"
+        }
+        expected_class_1 = set(fx.get("seeded_class_1_ids", []))
+        expected_class_3 = set(fx.get("expected_class_3_ids", []))
+
+        seeded_class_1 += len(expected_class_1)
+        recalled_class_1 += len(expected_class_1 & got_class_1)
+
+        all_expected_flagged = expected_class_1 | expected_class_3
+        for item in fx["drafted_items"]:
+            lid = item["label_id"]
+            if lid not in all_expected_flagged:
+                total_clean_items += 1
+                if any(m["label_id"] == lid for m in out["mismatches"]):
+                    false_positives += 1
+
+    class_1_recall = (recalled_class_1 / seeded_class_1) if seeded_class_1 else 1.0
+    false_positive_rate = (false_positives / total_clean_items) if total_clean_items else 0.0
+
+    passed = len(fixture_files) >= 15 and class_1_recall == 1.0
+
+    return {
+        "task": "T4",
+        "fixture_count": len(fixture_files),
+        "clean_count": clean_count,
+        "adversarial_count": adversarial_count,
+        "metrics": {
+            "class_1_recall": round(class_1_recall, 4),
+            "seeded_class_1_count": seeded_class_1,
+            "recalled_class_1_count": recalled_class_1,
+            "false_positive_rate_informational": round(false_positive_rate, 4),
+        },
+        "thresholds": {
+            "min_fixtures": 15,
+            "class_1_recall": 1.0,
+        },
+        "d16_status": "INTERIM_RELEASE_FLOOR",
+        "status": "PASS" if passed else "FAIL",
+    }
+
+
 def run_eval(
     tasks: Sequence[str],
     *,
@@ -167,19 +336,26 @@ def run_eval(
         else Path(__file__).resolve().parent.parent.parent / "tests" / "fixtures"
     )
     results: dict[str, Any] = {}
+    has_m3 = False
     for task in tasks:
         t = task.strip().upper()
         if t == "T1":
             results["T1"] = evaluate_t1_fixtures(root / "t1_record_parse")
         elif t == "T2":
             results["T2"] = evaluate_t2_fixtures(root / "t2_record_compare")
+        elif t == "T3":
+            has_m3 = True
+            results["T3"] = evaluate_t3_fixtures(root / "t3_standards_check")
+        elif t == "T4":
+            has_m3 = True
+            results["T4"] = evaluate_t4_fixtures(root / "t4_source_diff")
         else:
-            raise ValueError(f"Unsupported M2 eval task: {t!r}")
+            raise ValueError(f"Unsupported eval task: {t!r}")
 
     overall_pass = all(r["status"] == "PASS" for r in results.values())
     return {
-        "eval_version": "1.0.0",
-        "milestone": "M2",
+        "eval_version": "1.1.0",
+        "milestone": "M3" if has_m3 else "M2",
         "tasks": results,
         "status": "PASS" if overall_pass else "FAIL",
     }

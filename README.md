@@ -1,7 +1,7 @@
 # survey-agent
 
 Canonical source: GitHub repository `crieck2010/survey-agent`.
-Version: v0.2.0
+Version: v0.3.0
 Date issued: 2026-12-20
 Author: Charles Rieck (with Gemini code scaffold)
 Status: pre-commercial development (Milestone M2 record research)
@@ -82,7 +82,14 @@ Exit codes: `0` (`PASS`), `2` (`FAIL`, `AUDIT_CHAIN_BROKEN`), `3` (`INCOMPLETE`,
 
 | Version | Date | Author | Summary of Change |
 |---|---|---|---|
-| v0.2.0 | 2026-12-20 | Charles Rieck / Gemini | Milestone M2: T1 RecordParse, T2 RecordCompare, D11 control reports, D9 Ollama/llama.cpp ModelProvider adapters, eval harness, and G1/G4/G5 gate tests. |
+| v0.3.0 | 2026-12-20 | Charles Rieck / Gemini | Milestone M2: T1 RecordParse, T2 RecordCompare, D11 control reports, D9 Ollama/llama.cpp ModelProvider adapters, eval harness, and G1/G4/G5 gate tests. |
 | v0.1.0 | 2026-12-20 | Charles Rieck / Gemini | Initial Milestone M1 orchestration skeleton, Reliance Notice v1, D17 leak guard, typed errors, D5 units, D10/D14 run records, CLI, and tests. |
 
 Survey Suite - Personal, non-NOAA | Scheme: #dbadff
+
+
+## M3 Standards Checklists and Self-QC
+
+- NH Lan 500 checklist (`checklists/nh_lan_500_2016_interim.json`) is encoded from the 2016 rule `#12031` and labeled as the 2016 interim baseline per Decision D20. Stamped reliance requires the adopted 2026 text or a recorded `RSA 541-A:14-a, I` holdover determination.
+- ALTA/NSPS 2026 checklist (`checklists/alta_nsps_2026.json`) encodes the February 23, 2026 edition.
+- Run `PYTHONPATH=src python3 -m survey_agent.cli eval --tasks T3,T4` and `PYTHONPATH=src python3 -m survey_agent.cli checklist --plat <plat.json> --checklist <checklist.json>`.
