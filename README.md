@@ -1,7 +1,7 @@
 # survey-agent
 
 Canonical source: GitHub repository `crieck2010/survey-agent`.
-Version: v0.3.0
+Version: v0.4.0
 Date issued: 2026-12-20
 Author: Charles Rieck (with Gemini code scaffold)
 Status: pre-commercial development (Milestone M2 record research)
@@ -82,7 +82,7 @@ Exit codes: `0` (`PASS`), `2` (`FAIL`, `AUDIT_CHAIN_BROKEN`), `3` (`INCOMPLETE`,
 
 | Version | Date | Author | Summary of Change |
 |---|---|---|---|
-| v0.3.0 | 2026-12-20 | Charles Rieck / Gemini | Milestone M2: T1 RecordParse, T2 RecordCompare, D11 control reports, D9 Ollama/llama.cpp ModelProvider adapters, eval harness, and G1/G4/G5 gate tests. |
+| v0.4.0 | 2026-12-20 | Charles Rieck / Gemini | Milestone M2: T1 RecordParse, T2 RecordCompare, D11 control reports, D9 Ollama/llama.cpp ModelProvider adapters, eval harness, and G1/G4/G5 gate tests. |
 | v0.1.0 | 2026-12-20 | Charles Rieck / Gemini | Initial Milestone M1 orchestration skeleton, Reliance Notice v1, D17 leak guard, typed errors, D5 units, D10/D14 run records, CLI, and tests. |
 
 Survey Suite - Personal, non-NOAA | Scheme: #dbadff
@@ -93,3 +93,12 @@ Survey Suite - Personal, non-NOAA | Scheme: #dbadff
 - NH Lan 500 checklist (`checklists/nh_lan_500_2016_interim.json`) is encoded from the 2016 rule `#12031` and labeled as the 2016 interim baseline per Decision D20. Stamped reliance requires the adopted 2026 text or a recorded `RSA 541-A:14-a, I` holdover determination.
 - ALTA/NSPS 2026 checklist (`checklists/alta_nsps_2026.json`) encodes the February 23, 2026 edition.
 - Run `PYTHONPATH=src python3 -m survey_agent.cli eval --tasks T3,T4` and `PYTHONPATH=src python3 -m survey_agent.cli checklist --plat <plat.json> --checklist <checklist.json>`.
+
+
+## M4 Review Package, Approval Binding, and Judgment Queue
+
+- F7 review package assembly refuses `STALE` artifacts (`ARTIFACT_STALE`) and unverified run records (`AUDIT_CHAIN_BROKEN`).
+- F8 approval (`audit/f8_approval.json`) uses Decision D13 Option A (`local_os_user_hash_bound`); Option B (`pki_x509_digital_signature`) remains a design placeholder only.
+- Gate G2 blocks plat rendering when `adjustment_verdict != VALID` (`ADJUSTMENT_NOT_VALID`).
+- Gate G3 rejects non-human queue decisions (`AGENT_DECISION_FORBIDDEN`) and enforces Decision D21 3-field structured rationales (`evidence_relied_on`, `evidence_discounted`, `basis`).
+- Gate G6 watermarks drafts with `DRAFT - UNREVIEWED` and refuses unapproved or post-approval tampered seals (`SEAL_WITHOUT_APPROVAL`).

@@ -30,6 +30,15 @@ from survey_agent.eval_harness import (
     score_t3_pair,
 )
 from survey_agent.hooks import check_license_stub, check_update_stub
+from survey_agent.judgment_queue import (
+    BOUNDARY_HIERARCHY,
+    D21_REQUIRED_FIELDS,
+    QUEUE_CATEGORIES,
+    QUEUE_PRIORITIES,
+    STRUCTURED_RATIONALE_CATEGORIES,
+    update_queue_item,
+    validate_d21_rationale,
+)
 from survey_agent.providers import (
     LlamaCppProvider,
     ModelProvider,
@@ -39,6 +48,15 @@ from survey_agent.providers import (
     validate_project_cloud_policy,
 )
 from survey_agent.qc import classify_severity, run_source_diff
+from survey_agent.review_package import (
+    APPROVAL_METHOD_OPTION_A,
+    WATERMARK_TEXT,
+    assemble_review_package,
+    render_draft_plat_pdf,
+    render_final_sealed_pdf,
+    render_minimal_pdf,
+    write_f8_approval,
+)
 from survey_agent.run_record import (
     ENVELOPE_FIELDS,
     EVENT_TYPES,
@@ -68,13 +86,16 @@ from survey_agent.units import (
     validate_linear_unit,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
     "ALL_ERROR_CODES",
     "ALLOWED_LINEAR_UNITS",
+    "APPROVAL_METHOD_OPTION_A",
     "BLOCKING_QC_FLAGS",
+    "BOUNDARY_HIERARCHY",
+    "D21_REQUIRED_FIELDS",
     "ENVELOPE_FIELDS",
     "ERROR_CODE_REGISTRY",
     "EVENT_TYPES",
@@ -83,8 +104,11 @@ __all__ = [
     "LlamaCppProvider",
     "ModelProvider",
     "OllamaProvider",
+    "QUEUE_CATEGORIES",
+    "QUEUE_PRIORITIES",
     "RunRecordWriter",
     "SFT_TO_METERS",
+    "STRUCTURED_RATIONALE_CATEGORIES",
     "SurveyCRSError",
     "SurveyComputationError",
     "SurveyError",
@@ -93,6 +117,8 @@ __all__ = [
     "SurveyPolicyError",
     "VerificationStatus",
     "VerifyResult",
+    "WATERMARK_TEXT",
+    "assemble_review_package",
     "assert_loopback_endpoint",
     "canonicalize_line",
     "check_license_stub",
@@ -110,6 +136,9 @@ __all__ = [
     "load_checklist",
     "normalize_nfc",
     "reject_agent_geometry_write",
+    "render_draft_plat_pdf",
+    "render_final_sealed_pdf",
+    "render_minimal_pdf",
     "resume_incomplete_run",
     "run_checklist_on_plat",
     "run_eval",
@@ -118,6 +147,8 @@ __all__ = [
     "run_t1_record_parse",
     "run_t2_record_compare",
     "score_t3_pair",
+    "update_queue_item",
+    "validate_d21_rationale",
     "validate_linear_unit",
     "validate_project_cloud_policy",
     "validate_t1_output",
@@ -125,4 +156,5 @@ __all__ = [
     "validate_t3_items",
     "validate_t6_narrative_tokens",
     "verify_run_record",
+    "write_f8_approval",
 ]
