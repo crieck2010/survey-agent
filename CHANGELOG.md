@@ -3,6 +3,20 @@
 All notable changes to `survey-agent` are documented in this file.
 Format follows semantic versioning (`MAJOR.MINOR.PATCH`).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+- Versioned standards checklists: `checklists/nh_lan_500_2016_interim.json` (labeled 2016 interim baseline per Decision D20, RSA 541-A:14-a holdover note) and `checklists/alta_nsps_2026.json` (effective 2026-02-23, RPP 2 cm / 0.07 ft + 50 ppm, Table A Items 20 and 21).
+- `src/survey_agent/checklists.py` implementing `T3` StandardsCheck with fail-closed `MISSING_CHECKLIST_EVIDENCE` enforcement (never `PASS` without `evidence_ref`).
+- `src/survey_agent/qc.py` implementing deterministic `T4` SourceDiff with `CLASS_1` stop-ship defect detection and `CLASS_3` non-meaning label classification.
+- `survey-agent checklist --plat <path> --checklist <path>` CLI command emitting item-level checklist JSON.
+- Extended `survey-agent eval --tasks T3,T4` with mandatory `T3` asymmetric `NA`/`NEEDS_PLS` counting (ruled D16/v1.8.1) and `T4` 100% Class 1 recall check plus informational false-positive rate tracking.
+- Synthetic fixture sets: 12 `T3` fixtures (6 clean / 6 adversarial), 15 `T4` fixtures (8 clean / 7 adversarial), and 4 conforming/non-conforming NH and ALTA/NSPS 2026 fixture plats.
+- Unit tests: `tests/test_checklists.py` and `tests/test_t3_t4_eval.py`.
+
+### Changed
+- Bumped package version from `0.2.0` to `0.3.0` on branch `feat/m3-checklists-qc` (base commit `7bd6276b6729d24534fd469ace9fe053fa740295`).
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
