@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Sequence
 
 from survey_agent import __version__
+from survey_agent.control_reports import ingest_and_verify_control_reports
+from survey_agent.eval_harness import run_eval
 from survey_agent.run_record import verify_run_record
 
 
@@ -30,6 +32,26 @@ def _build_parser() -> argparse.ArgumentParser:
         "check-version",
         help="Emit package and CPython version metadata as JSON.",
     )
+
+    eval_p = sub.add_parser(
+        "eval",
+        help="Run agent-task eval suites (M2 supports T1,T2).",
+    )
+    eval_p.add_argument("--tasks", required=True, help="Comma-separated tasks (e.g. T1,T2)")
+    eval_p.add_argument(
+        "--fixtures-dir",
+        type=Path,
+        default=None,
+        help="Optional override path to fixtures directory",
+    )
+
+    ctrl_p = sub.add_parser(
+        "ingest-control",
+        help="Run D11 control report F4-F7 ingest and verification on a job folder.",
+    )
+    ctrl_p.add_argument("job_dir", type=Path, help="Path to job folder")
+    ctrl_p.add_argument("--run-id", default="00000000-0000-4000-8000-0000000000d1")
+
     return parser
 
 
@@ -54,6 +76,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = verify_run_record(args.path)
         print(json.dumps(result.to_dict(), sort_keys=True))
         return result.exit_code
+
+    if args.command == "eval":
+        task_list = [t for t in args.tasks.split(",") if t.strip()]
+        out = run_eval(task_list, fixtures_root=args.fixtures_dir)
+        print(json.dumps(out, sort_keys=True))
+        return 0 if out["status"] == "PASS" else 2
+
+    if args.command == "ingest-control":
+        out = ingest_and_verify_control_reports(args.job_dir, run_id=args.run_id)
+        print(json.dumps(out, sort_keys=True))
+        return 0
 
     sys.stderr.write(f"Unknown command: {args.command}\n")
     return 1

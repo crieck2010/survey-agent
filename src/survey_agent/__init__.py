@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from survey_agent.control_reports import ingest_and_verify_control_reports
 from survey_agent.errors import (
     ALL_ERROR_CODES,
     BLOCKING_QC_FLAGS,
@@ -14,7 +15,16 @@ from survey_agent.errors import (
     SurveyPolicyError,
     VerificationStatus,
 )
+from survey_agent.eval_harness import evaluate_t1_fixtures, evaluate_t2_fixtures, run_eval
 from survey_agent.hooks import check_license_stub, check_update_stub
+from survey_agent.providers import (
+    LlamaCppProvider,
+    ModelProvider,
+    OllamaProvider,
+    assert_loopback_endpoint,
+    hash_gguf_file,
+    validate_project_cloud_policy,
+)
 from survey_agent.run_record import (
     ENVELOPE_FIELDS,
     EVENT_TYPES,
@@ -27,6 +37,15 @@ from survey_agent.run_record import (
     resume_incomplete_run,
     verify_run_record,
 )
+from survey_agent.tasks import (
+    detect_prompt_injection,
+    reject_agent_geometry_write,
+    run_t1_record_parse,
+    run_t2_record_compare,
+    validate_t1_output,
+    validate_t2_output,
+    validate_t6_narrative_tokens,
+)
 from survey_agent.units import (
     ALLOWED_LINEAR_UNITS,
     IFT_TO_METERS,
@@ -35,7 +54,7 @@ from survey_agent.units import (
     validate_linear_unit,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
@@ -47,8 +66,11 @@ __all__ = [
     "EVENT_TYPES",
     "GENESIS_HASH",
     "IFT_TO_METERS",
-    "SFT_TO_METERS",
+    "LlamaCppProvider",
+    "ModelProvider",
+    "OllamaProvider",
     "RunRecordWriter",
+    "SFT_TO_METERS",
     "SurveyCRSError",
     "SurveyComputationError",
     "SurveyError",
@@ -57,13 +79,27 @@ __all__ = [
     "SurveyPolicyError",
     "VerificationStatus",
     "VerifyResult",
+    "assert_loopback_endpoint",
     "canonicalize_line",
     "check_license_stub",
     "check_update_stub",
     "compute_line_hash",
     "convert_linear",
+    "detect_prompt_injection",
+    "evaluate_t1_fixtures",
+    "evaluate_t2_fixtures",
+    "hash_gguf_file",
+    "ingest_and_verify_control_reports",
     "normalize_nfc",
+    "reject_agent_geometry_write",
     "resume_incomplete_run",
+    "run_eval",
+    "run_t1_record_parse",
+    "run_t2_record_compare",
     "validate_linear_unit",
+    "validate_project_cloud_policy",
+    "validate_t1_output",
+    "validate_t2_output",
+    "validate_t6_narrative_tokens",
     "verify_run_record",
 ]

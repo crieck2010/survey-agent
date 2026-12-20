@@ -1,10 +1,10 @@
 # survey-agent
 
 Canonical source: GitHub repository `crieck2010/survey-agent`.
-Version: v0.1.0
+Version: v0.2.0
 Date issued: 2026-12-20
 Author: Charles Rieck (with Gemini code scaffold)
-Status: pre-commercial development (Milestone M1 orchestration skeleton)
+Status: pre-commercial development (Milestone M2 record research)
 Governing spec: `00_261220_field-to-finish-technical-guidance_v2.0.0.md` (Section 5.1, Section 6.7, Section 7, Section 13)
 
 ## Reliance Notice v1, per spec Section 0.5
@@ -82,6 +82,7 @@ Exit codes: `0` (`PASS`), `2` (`FAIL`, `AUDIT_CHAIN_BROKEN`), `3` (`INCOMPLETE`,
 
 | Version | Date | Author | Summary of Change |
 |---|---|---|---|
+| v0.2.0 | 2026-12-20 | Charles Rieck / Gemini | Milestone M2: T1 RecordParse, T2 RecordCompare, D11 control reports, D9 Ollama/llama.cpp ModelProvider adapters, eval harness, and G1/G4/G5 gate tests. |
 | v0.1.0 | 2026-12-20 | Charles Rieck / Gemini | Initial Milestone M1 orchestration skeleton, Reliance Notice v1, D17 leak guard, typed errors, D5 units, D10/D14 run records, CLI, and tests. |
 
 Survey Suite - Personal, non-NOAA | Scheme: #dbadff
