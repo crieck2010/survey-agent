@@ -21,11 +21,21 @@ from survey_agent.errors import (
     SurveyPolicyError,
     VerificationStatus,
 )
+from survey_agent.legal_research import (
+    UNVERIFIED_BANNER,
+    check_citation_resolves,
+    render_t5_markdown,
+    run_t5_legal_research,
+    validate_t5_output,
+)
+from survey_agent.watcher import run_watched_folder
 from survey_agent.eval_harness import (
     evaluate_t1_fixtures,
     evaluate_t2_fixtures,
     evaluate_t3_fixtures,
     evaluate_t4_fixtures,
+    evaluate_t5_fixtures,
+    evaluate_t6_fixtures,
     run_eval,
     score_t3_pair,
 )
@@ -86,7 +96,7 @@ from survey_agent.units import (
     validate_linear_unit,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "__version__",
@@ -117,7 +127,9 @@ __all__ = [
     "SurveyPolicyError",
     "VerificationStatus",
     "VerifyResult",
+    "UNVERIFIED_BANNER",
     "WATERMARK_TEXT",
+    "check_citation_resolves",
     "assemble_review_package",
     "assert_loopback_endpoint",
     "canonicalize_line",
@@ -131,6 +143,12 @@ __all__ = [
     "evaluate_t2_fixtures",
     "evaluate_t3_fixtures",
     "evaluate_t4_fixtures",
+    "evaluate_t5_fixtures",
+    "evaluate_t6_fixtures",
+    "render_t5_markdown",
+    "run_t5_legal_research",
+    "run_watched_folder",
+    "validate_t5_output",
     "hash_gguf_file",
     "ingest_and_verify_control_reports",
     "load_checklist",

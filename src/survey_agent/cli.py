@@ -14,6 +14,7 @@ from survey_agent.checklists import run_checklist_on_plat
 from survey_agent.control_reports import ingest_and_verify_control_reports
 from survey_agent.eval_harness import run_eval
 from survey_agent.run_record import verify_run_record
+from survey_agent.watcher import run_watched_folder
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -36,7 +37,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     eval_p = sub.add_parser(
         "eval",
-        help="Run agent-task eval suites (M2/M3 support T1,T2,T3,T4).",
+        help="Run agent-task eval suites (M2-M5 support T1,T2,T3,T4,T5,T6).",
     )
     eval_p.add_argument("--tasks", required=True, help="Comma-separated tasks (e.g. T3,T4)")
     eval_p.add_argument(
@@ -52,6 +53,14 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     cl_p.add_argument("--plat", required=True, type=Path, help="Path to plat fixture JSON")
     cl_p.add_argument("--checklist", required=True, type=Path, help="Path to checklist JSON")
+
+    watch_p = sub.add_parser(
+        "watch",
+        help="Optional watched-folder backlog mode (OFF by default).",
+    )
+    watch_p.add_argument("--queue-dir", required=True, type=Path, help="Path to queue directory")
+    watch_p.add_argument("--enable", action="store_true", help="Explicitly enable watcher execution")
+    watch_p.add_argument("--output-root", type=Path, default=None)
 
     ctrl_p = sub.add_parser(
         "ingest-control",
@@ -95,6 +104,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         out = run_checklist_on_plat(args.plat, args.checklist)
         print(json.dumps(out, sort_keys=True))
         return 0
+
+    if args.command == "watch":
+        out = run_watched_folder(
+            args.queue_dir,
+            enabled=bool(args.enable),
+            output_root=args.output_root,
+        )
+        print(json.dumps(out, sort_keys=True))
+        return 0 if out["status"] in ("DISABLED", "COMPLETE") else 2
 
     if args.command == "ingest-control":
         out = ingest_and_verify_control_reports(args.job_dir, run_id=args.run_id)

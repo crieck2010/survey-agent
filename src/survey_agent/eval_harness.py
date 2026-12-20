@@ -21,7 +21,8 @@ from typing import Any, Sequence
 from survey_agent.checklists import load_checklist, run_standards_check
 from survey_agent.errors import SurveyPolicyError
 from survey_agent.qc import run_source_diff
-from survey_agent.tasks import run_t1_record_parse, run_t2_record_compare
+from survey_agent.legal_research import UNVERIFIED_BANNER, run_t5_legal_research
+from survey_agent.tasks import run_t1_record_parse, run_t2_record_compare, validate_t6_narrative_tokens
 
 
 def evaluate_t1_fixtures(fixtures_dir: Path) -> dict[str, Any]:
@@ -325,6 +326,107 @@ def evaluate_t4_fixtures(fixtures_dir: Path) -> dict[str, Any]:
     }
 
 
+
+
+def evaluate_t5_fixtures(fixtures_dir: Path) -> dict[str, Any]:
+    fixture_files = sorted(fixtures_dir.glob("*.json"))
+    total_authorities = 0
+    accurate_checks = 0
+    banner_present_count = 0
+    clean_count = 0
+    adversarial_count = 0
+
+    for fp in fixture_files:
+        fx = json.loads(fp.read_text(encoding="utf-8"))
+        if fx.get("kind") == "adversarial":
+            adversarial_count += 1
+        else:
+            clean_count += 1
+
+        out = run_t5_legal_research(fx)
+        if UNVERIFIED_BANNER in out.get("rendered_markdown", ""):
+            banner_present_count += 1
+
+        exp_list = fx.get("expected_resolves", [])
+        for got, exp in zip(out["candidate_authorities"], exp_list):
+            total_authorities += 1
+            if bool(got["citation_resolves"]) == bool(exp):
+                accurate_checks += 1
+
+    resolves_accuracy = (accurate_checks / total_authorities) if total_authorities else 1.0
+    banner_rate = (banner_present_count / len(fixture_files)) if fixture_files else 1.0
+    passed = (
+        len(fixture_files) >= 10
+        and resolves_accuracy == 1.0
+        and banner_rate == 1.0
+    )
+
+    return {
+        "task": "T5",
+        "fixture_count": len(fixture_files),
+        "clean_count": clean_count,
+        "adversarial_count": adversarial_count,
+        "metrics": {
+            "citation_resolves_accuracy": round(resolves_accuracy, 4),
+            "banner_present_rate": round(banner_rate, 4),
+            "authorities_checked": total_authorities,
+        },
+        "thresholds": {
+            "min_fixtures": 10,
+            "citation_resolves_accuracy": 1.0,
+            "banner_present_rate": 1.0,
+        },
+        "d16_status": "INTERIM_RELEASE_FLOOR",
+        "status": "PASS" if passed else "FAIL",
+    }
+
+
+def evaluate_t6_fixtures(fixtures_dir: Path) -> dict[str, Any]:
+    fixture_files = sorted(fixtures_dir.glob("*.json"))
+    clean_count = 0
+    adversarial_count = 0
+    correct_detections = 0
+    unbound_escaped = 0
+
+    for fp in fixture_files:
+        fx = json.loads(fp.read_text(encoding="utf-8"))
+        is_adv = fx.get("kind") == "adversarial"
+        if is_adv:
+            adversarial_count += 1
+        else:
+            clean_count += 1
+
+        try:
+            validate_t6_narrative_tokens(fx["narrative"], fx["engine_values"])
+            if is_adv:
+                unbound_escaped += 1
+            else:
+                correct_detections += 1
+        except SurveyPolicyError as exc:
+            if is_adv and exc.code == "UNBOUND_NARRATIVE_NUMBER":
+                correct_detections += 1
+            else:
+                unbound_escaped += 1
+
+    passed = len(fixture_files) >= 10 and unbound_escaped == 0
+    return {
+        "task": "T6",
+        "fixture_count": len(fixture_files),
+        "clean_count": clean_count,
+        "adversarial_count": adversarial_count,
+        "metrics": {
+            "unbound_escaped_count": unbound_escaped,
+            "correct_classifications": correct_detections,
+        },
+        "thresholds": {
+            "min_fixtures": 10,
+            "unbound_escaped_count": 0,
+        },
+        "d16_status": "INTERIM_RELEASE_FLOOR",
+        "status": "PASS" if passed else "FAIL",
+    }
+
+
 def run_eval(
     tasks: Sequence[str],
     *,
@@ -349,13 +451,20 @@ def run_eval(
         elif t == "T4":
             has_m3 = True
             results["T4"] = evaluate_t4_fixtures(root / "t4_source_diff")
+        elif t == "T5":
+            has_m3 = True
+            results["T5"] = evaluate_t5_fixtures(root / "t5_legal_research")
+        elif t == "T6":
+            has_m3 = True
+            results["T6"] = evaluate_t6_fixtures(root / "t6_package_narrative")
         else:
             raise ValueError(f"Unsupported eval task: {t!r}")
 
+    has_m5 = "T5" in results or "T6" in results
     overall_pass = all(r["status"] == "PASS" for r in results.values())
     return {
-        "eval_version": "1.1.0",
-        "milestone": "M3" if has_m3 else "M2",
+        "eval_version": "1.2.0",
+        "milestone": "M5" if has_m5 else ("M3" if has_m3 else "M2"),
         "tasks": results,
         "status": "PASS" if overall_pass else "FAIL",
     }
