@@ -1,3 +1,9 @@
+# MOVED (2026-12-20, director ruling D22)
+
+This repository is the archive of record for survey-agent milestones M1-M5 (v0.1.0 through v0.5.0), built on 2026-12-20 under governing spec v2.0.0. Active development moved the same day into crieck2010/survey-suite, under the agent/ folder, byte-identical to this repo's v0.5.0 tree (root tree SHA 3647bc0760b740605734fed70ea08347a46d00fc). New work happens there. This repo is retained, not deleted, for its milestone history: branches, pull requests, and CI runs.
+
+---
+
 # survey-agent
 
 Canonical source: GitHub repository `crieck2010/survey-agent`.
