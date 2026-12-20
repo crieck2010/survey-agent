@@ -3,6 +3,19 @@
 All notable changes to `survey-agent` are documented in this file.
 Format follows semantic versioning (`MAJOR.MINOR.PATCH`).
 
+## [0.5.0] - 2026-12-20
+
+### Added
+- `src/survey_agent/legal_research.py` implementing `T5` LegalResearchAssist with mechanical `citation_resolves` check and mandatory `UNVERIFIED RESEARCH LEADS` banner.
+- `src/survey_agent/watcher.py` implementing optional watched-folder backlog mode (OFF by default; processes clean jobs and stops immediately on `INVALID` job with `ADJUSTMENT_NOT_VALID`).
+- Extended `survey-agent eval` to support `T5` (10 fixtures: 5 clean / 5 adversarial) and `T6` PackageNarrative (10 fixtures: 6 clean / 4 adversarial), completing all 82 Section 7.7 fixtures across `T1`-`T6`.
+- Added `survey-agent watch --queue-dir <dir> [--enable]` CLI command.
+- Fixtures: `tests/fixtures/t5_legal_research/` (10), `tests/fixtures/t6_package_narrative/` (10), and `tests/fixtures/watch_queue/` (`01_clean_job`, `02_invalid_job`).
+- Test suites: `tests/test_t5_legal_research.py`, `tests/test_t6_narrative_eval.py`, `tests/test_watcher.py`.
+
+### Changed
+- Bumped package version from `0.4.0` to `0.5.0` on branch `feat/m5-legal-research-watch` (base commit `e507ca1a7ca26bb1743e548b2495aa589d92b834`).
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

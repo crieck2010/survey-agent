@@ -1,7 +1,7 @@
 # survey-agent
 
 Canonical source: GitHub repository `crieck2010/survey-agent`.
-Version: v0.4.0
+Version: v0.5.0
 Date issued: 2026-12-20
 Author: Charles Rieck (with Gemini code scaffold)
 Status: pre-commercial development (Milestone M2 record research)
@@ -82,7 +82,7 @@ Exit codes: `0` (`PASS`), `2` (`FAIL`, `AUDIT_CHAIN_BROKEN`), `3` (`INCOMPLETE`,
 
 | Version | Date | Author | Summary of Change |
 |---|---|---|---|
-| v0.4.0 | 2026-12-20 | Charles Rieck / Gemini | Milestone M2: T1 RecordParse, T2 RecordCompare, D11 control reports, D9 Ollama/llama.cpp ModelProvider adapters, eval harness, and G1/G4/G5 gate tests. |
+| v0.5.0 | 2026-12-20 | Charles Rieck / Gemini | Milestone M2: T1 RecordParse, T2 RecordCompare, D11 control reports, D9 Ollama/llama.cpp ModelProvider adapters, eval harness, and G1/G4/G5 gate tests. |
 | v0.1.0 | 2026-12-20 | Charles Rieck / Gemini | Initial Milestone M1 orchestration skeleton, Reliance Notice v1, D17 leak guard, typed errors, D5 units, D10/D14 run records, CLI, and tests. |
 
 Survey Suite - Personal, non-NOAA | Scheme: #dbadff
@@ -102,3 +102,10 @@ Survey Suite - Personal, non-NOAA | Scheme: #dbadff
 - Gate G2 blocks plat rendering when `adjustment_verdict != VALID` (`ADJUSTMENT_NOT_VALID`).
 - Gate G3 rejects non-human queue decisions (`AGENT_DECISION_FORBIDDEN`) and enforces Decision D21 3-field structured rationales (`evidence_relied_on`, `evidence_discounted`, `basis`).
 - Gate G6 watermarks drafts with `DRAFT - UNREVIEWED` and refuses unapproved or post-approval tampered seals (`SEAL_WITHOUT_APPROVAL`).
+
+
+## M5 Legal Research Assist and Watched-Folder Mode
+
+- `T5` LegalResearchAssist renders all candidate authorities under the mandatory `UNVERIFIED RESEARCH LEADS` banner with mechanical `citation_resolves` checks only (zero autonomous cloud egress).
+- Optional watched-folder mode (`survey-agent watch --queue-dir <dir> [--enable]`) is OFF by default and stops immediately on any `INVALID` job with `ADJUSTMENT_NOT_VALID`.
+- `survey-agent eval --tasks T1,T2,T3,T4,T5,T6` runs all 82 Section 7.7 fixtures.
