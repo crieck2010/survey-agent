@@ -3,6 +3,17 @@
 All notable changes to `survey-agent` are documented in this file.
 Format follows semantic versioning (`MAJOR.MINOR.PATCH`).
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- `src/survey_agent/judgment_queue.py` implementing Gate `G3` (`AGENT_DECISION_FORBIDDEN`) and Decision `D21` 3-field structured rationale enforcement (`evidence_relied_on`, `evidence_discounted`, `basis`).
+- `src/survey_agent/review_package.py` implementing F7 review package assembly (zero `STALE` artifacts, closed run-record check), F8 approval binding (`audit/f8_approval.json` via D13 Option A `local_os_user_hash_bound`, Option B PKI placeholder only), Gate `G2` validity gate render path (`ADJUSTMENT_NOT_VALID`), and Gate `G6` watermark/seal render (`DRAFT - UNREVIEWED` vs unwatermarked final, `SEAL_WITHOUT_APPROVAL` on missing or 1-byte tampered PDF).
+- Gate and golden fixtures: `tests/gates/g2_invalid_job/job.json`, `tests/gates/g2_indeterminate_job/job.json`, `tests/gates/g3_queue_agent_write.json`, `tests/golden/m4_review_pkg/clean_job.json`, `tests/golden/m4_review_pkg/judgment_queue.json`.
+- Test suites: `tests/test_g2_validity_gate.py`, `tests/test_g3_judgment_queue.py`, `tests/test_g6_watermark_seal.py`, `tests/test_m4_review_pkg.py`.
+
+### Changed
+- Bumped package version from `0.3.0` to `0.4.0` on branch `feat/m4-review-approval` (base commit `ebddedc58ef9923729efe9f655f7e005b2067263`).
+
 ## [0.3.0] - 2026-12-20
 
 ### Added
